@@ -1,3 +1,3 @@
-class AuthResponse {
+export class AuthResponse {
   token!: string
 }

@@ -37,3 +37,26 @@ yarn build
 ```sh
 yarn lint
 ```
+
+## Reusable search
+
+`SearchComponent` calls an API-relative GET URL 100 ms after typing stops. The
+endpoint should return a JSON array of objects. Search text is sent as `query`
+unless `query-param` is set.
+
+```vue
+<SearchComponent
+  title="Find a vendor"
+  url="vendor/suggestions"
+  :item-label="vendor => vendor.name"
+  v-model:selected="selectedVendor"
+  v-model:items="matchingVendors"
+>
+  <template #row="{ item }"><strong>{{ item.name }}</strong></template>
+</SearchComponent>
+```
+
+Initialize the consumer's selected value to `null` and items list to `[]`.
+Both bindings expose the original API objects. `item-label` supplies the
+default row text and accessible label; the optional `#row` slot can render
+custom markup or a component. The input shows only the typed query.

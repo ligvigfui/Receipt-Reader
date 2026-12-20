@@ -3,3 +3,5 @@ obj
 bin
 temp
 appsettings.secrets.json
+/RR.Tests/Fixtures/azure-receipt-response.json
+LiveImages

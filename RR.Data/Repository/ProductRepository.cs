@@ -49,4 +49,12 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
 
     public async Task<List<ProductDBO>> GetProductsAsync(SortPageFilter<Product> sortPageFilter, int userShortId) =>
         await context.Products.WhereCanRead(userShortId).GetPagedAsync(sortPageFilter);
+
+    public async Task<List<ProductDBO>> GetSuggestionsAsync(string query, int maxResults = 5) =>
+        await context.Products
+            .Where(product => product.Name.Contains(query))
+            .OrderBy(product => ApplicationDbContext.Levenshtein(product.Name, query))
+            .Take(maxResults)
+            .Include(product => product.Aliases)
+            .ToListAsync();
 }

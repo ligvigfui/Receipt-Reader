@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isAuthenticated } from '@/store/authStore'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,11 +15,13 @@ const router = createRouter({
     {
       path: '/profile',
       name: 'profile',
+      meta: { requiresAuth: true },
       component: () => import('../views/ProfileView.vue')
     },
     {
       path: '/receipts',
       name: 'receipts',
+      meta: { requiresAuth: true },
       component: () => import('../views/ReceiptsView.vue')
     },
     {
@@ -32,6 +35,11 @@ const router = createRouter({
       component: () => import('../views/ProductPageView.vue')
     }
   ]
+})
+
+router.beforeEach(to => {
+  if (to.meta.requiresAuth && !isAuthenticated.value)
+    return { name: 'login' }
 })
 
 export default router

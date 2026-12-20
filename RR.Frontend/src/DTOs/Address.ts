@@ -1,4 +1,5 @@
 export class Address {
+  id: number | null;
   country: string;
   region: string;
   postalCode: string;
@@ -7,6 +8,7 @@ export class Address {
   note: string;
   
   constructor() {
+    this.id = null;
     this.country = '';
     this.region = '';
     this.postalCode = '';

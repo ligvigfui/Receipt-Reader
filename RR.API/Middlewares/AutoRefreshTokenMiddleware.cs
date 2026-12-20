@@ -9,7 +9,7 @@ public class AutoRefreshTokenMiddleware(
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
         var token = context.Request.Headers.Authorization.ToString().Replace("Bearer ", "");
-        if (!string.IsNullOrEmpty(token))
+        if (context.User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(token))
         {
             var securityToken = new JwtSecurityTokenHandler().ReadToken(token);
             var tokenIsAtleastRefreshTokenDaysOld = securityToken.ValidFrom.AddDays(JWTSettings.RefreshTokenAfterDays) < DateTime.UtcNow;

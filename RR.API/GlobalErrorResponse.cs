@@ -4,7 +4,7 @@ public class GlobalErrorResponse(Exception ex)
 {
     public string Type { get; set; } = ex.GetType().Name;
     public IEnumerable<string> Errors { get; set; } =
-        ex is ExceptionBase exBase ? exBase.Errors : FlattenExceptionMessages(ex);
+        ex is ExceptionBase exBase && exBase.Errors.Any() ? exBase.Errors : FlattenExceptionMessages(ex);
     public object? DataObject { get; set; } =
         ex is ExceptionBase exBase ? exBase.DataObject : null;
 

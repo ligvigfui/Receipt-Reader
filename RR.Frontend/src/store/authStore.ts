@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 export const token = ref<string | null>(localStorage.getItem('token'))
-export const isAuthenticated = ref<boolean>(localStorage.getItem('isAuthenticated') === 'true')
+export const isAuthenticated = ref<boolean>(!!token.value)
 
 export function setToken(newToken: string | null) {
   token.value = newToken

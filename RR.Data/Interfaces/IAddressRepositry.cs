@@ -2,6 +2,7 @@
 
 public interface IAddressRepository
 {
-    Task<Address> CreateAddressAsync(AddressDBO address);
-    Task<Address?> GetAddressByIdAsync(int addressId);
+    Task<AddressDBO> CreateAddressAsync(AddressDBO address);
+    Task<AddressDBO?> GetAddressByIdAsync(int? addressId);
+    Task<AddressDBO> GetOrCreateAddressAsync(Address address);
 }

@@ -24,4 +24,24 @@ public static class DataSeeder
 
         await context.SaveChangesAsync();
     }
+
+    public static async Task SeedData(ApplicationDbContext context)
+    {
+        context.Categories.Add(
+            new CategoryDBO("Root", [
+                new CategoryDBO("Felhasználási mód", [
+                    new CategoryDBO("Élelmiszer", [
+                        new CategoryDBO("Étel"),
+                        new CategoryDBO("Ital"),
+                        new CategoryDBO("Alapanyag")
+                    ])
+                ]),
+                new CategoryDBO("Tárolás", [
+                    new CategoryDBO("Hőmérséklet", [
+                        new CategoryDBO("szoba")
+                    ])
+                ])
+        ]));
+    }
+
 }

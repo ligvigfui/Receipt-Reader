@@ -1,4 +1,6 @@
-﻿namespace RR.Data.DataBaseObjects;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace RR.Data.DataBaseObjects;
 
 [Tables(nameof(CategoryDBO))]
 public class CategoryDBO
@@ -12,4 +14,17 @@ public class CategoryDBO
     public virtual ICollection<CategoryDBO> SubCategories { get; set; }
     public virtual ICollection<ProductDBO> Products { get; set; }
     internal virtual ICollection<ProductCategoryDBO> ProductCategories { get; set; }
+
+    public CategoryDBO() { }
+
+    [SetsRequiredMembers]
+    public CategoryDBO(string name) {
+        Name = name;
+    }
+
+    [SetsRequiredMembers]
+    public CategoryDBO(string name, List<CategoryDBO> subCategories) {
+        Name = name;
+        SubCategories = subCategories;
+    }
 }

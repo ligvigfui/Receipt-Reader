@@ -13,7 +13,10 @@
 import { reactive } from 'vue'
 import { ApiClient } from '@/utils/ApiClient'
 import { setToken } from '@/store/authStore'
+import type { AuthResponse } from '@/DTOs/Responses/AuthResponse'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const state = reactive({
   loginCredentials: {
     email: '',
@@ -24,15 +27,13 @@ const state = reactive({
 
 async function OnSubmit() {
   state.errorMessage = ''
-  const result = await ApiClient.post<AuthResponse>(
-    'account/login',
-    state.loginCredentials,
-  )
-  if (result.isOk()) {
+  try {
+    const result = await ApiClient.postJson<AuthResponse>('account/login', state.loginCredentials)
+    if (!result.token) throw new Error('The server did not return a login token.')
     setToken(result.token)
-  } else {
-    let errors: string[] = result.errors ?? [];
-    state.errorMessage = errors.length > 0 ? errors.join('\n') : 'Login failed.';
+    await router.push('/receipts')
+  } catch (error) {
+    state.errorMessage = error instanceof Error ? error.message : 'Login failed.'
   }
 }
 </script>

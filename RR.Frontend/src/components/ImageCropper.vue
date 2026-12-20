@@ -27,7 +27,7 @@ let cropper: Cropper | null = null
 
 function createCropper() {
   if (cropper) {
-    (cropper as any).$destroy?.()
+    cropper.destroy()
     cropper = null
   }
   if (image.value) {
@@ -45,7 +45,7 @@ function noCrop() {
 }
 onBeforeUnmount(() => {
   if (cropper) {
-    (cropper as any).$destroy?.() // fallback for v2+ API
+    cropper.destroy()
     cropper = null
   }
 })

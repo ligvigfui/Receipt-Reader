@@ -4,7 +4,9 @@ public static class DataBaseConfiguration
 {
     public static IHostApplicationBuilder ConfigureDatabase(this IHostApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.Get<ConnectionStringsSettings>()!.ReceiptReaderDatabase;
+        var connectionString = builder.Configuration.GetConnectionString("ReceiptReaderDatabase");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException("ConnectionStrings:ReceiptReaderDatabase must be configured.");
         builder.Services.AddDbContextPool<ApplicationDbContext>(options =>
             options.UseLazyLoadingProxies()
                 .UseSqlServer(connectionString, options =>

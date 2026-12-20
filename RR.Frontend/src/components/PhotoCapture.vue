@@ -10,7 +10,7 @@
             <span class="option-text">Take a Photo</span>
           </div>
           <label class="option-rect file-option">
-            <input type="file" accept="image/*" style="display:none" @change="onFileChange" />
+            <input type="file" accept="image/jpeg,image/png" style="display:none" @change="onFileChange" />
             <span class="option-icon">📁</span>
             <span class="option-text">Choose from Device</span>
           </label>
@@ -22,7 +22,7 @@
           <div class="option-row">
             <button class="capture-btn" @click="capturePhoto">Capture Photo</button>
             <label class="option-rect file-option always-file">
-              <input type="file" accept="image/*" style="display:none" @change="onFileChange" />
+              <input type="file" accept="image/jpeg,image/png" style="display:none" @change="onFileChange" />
               <span class="option-icon">📁</span>
               <span class="option-text">Choose from Device</span>
             </label>
@@ -52,11 +52,15 @@ import { ref, onUnmounted, watch, defineProps, defineEmits, nextTick } from 'vue
 import ImageCropper from './ImageCropper.vue'
 
 const props = defineProps<{ show: boolean }>()
-const emit = defineEmits(['close', 'photo'])
+const emit = defineEmits<{
+  close: []
+  photo: [dataUrl: string, fileName?: string]
+}>()
 
 const video = ref<HTMLVideoElement | null>(null)
 const stream = ref<MediaStream | null>(null)
 const photoDataUrl = ref<string | null>(null)
+const fileName = ref<string | undefined>()
 const showCamera = ref(false)
 const cameraError = ref<string | null>(null)
 const showCropper = ref(false)
@@ -80,11 +84,10 @@ function onCropperClose() {
 
 async function startCameraMode() {
   cameraError.value = null
+  showCamera.value = true
   await nextTick()
   const success = await startCamera()
-  if (success) {
-    showCamera.value = true
-  }
+  if (!success) showCamera.value = false
 }
 
 async function startCamera() {
@@ -94,6 +97,10 @@ async function startCamera() {
   }
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: true })
+    if (!props.show || !showCamera.value) {
+      s.getTracks().forEach(track => track.stop())
+      return false
+    }
     stream.value = s
     if (video.value) video.value.srcObject = s
     cameraError.value = null
@@ -135,17 +142,20 @@ function capturePhoto() {
 
 function retakePhoto() {
   photoDataUrl.value = null
+  fileName.value = undefined
   showCamera.value = false
 }
 
 function confirmPhoto() {
-  emit('photo', photoDataUrl.value)
+  if (!photoDataUrl.value) return
+  emit('photo', photoDataUrl.value, fileName.value)
   close()
 }
 
 function close() {
   stopCamera()
   photoDataUrl.value = null
+  fileName.value = undefined
   showCamera.value = false
   emit('close')
 }
@@ -153,14 +163,27 @@ function close() {
 function onFileChange(event: Event) {
   const files = (event.target as HTMLInputElement).files
   if (files && files[0]) {
+    const file = files[0]
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      stopCamera()
+      cameraError.value = 'Choose a JPEG or PNG image.'
+      showCamera.value = false
+      return
+    }
+    fileName.value = file.name
     const reader = new FileReader()
+    reader.onerror = () => {
+      stopCamera()
+      cameraError.value = 'Could not read the selected image.'
+      showCamera.value = false
+    }
     reader.onload = e => {
       photoDataUrl.value = e.target?.result as string
       showCamera.value = false
       stopCamera()
       showCropper.value = true
     }
-    reader.readAsDataURL(files[0])
+    reader.readAsDataURL(file)
   }
 }
 

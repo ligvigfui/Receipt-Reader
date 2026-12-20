@@ -1,11 +1,13 @@
 import { Address } from './Address';
 
 export class VendorHQ {
+  id: number | null;
   name: string;
   address: Address;
   taxNumber: string;
   
   constructor() {
+    this.id = null;
     this.name = '';
     this.address = new Address();
     this.taxNumber = '';

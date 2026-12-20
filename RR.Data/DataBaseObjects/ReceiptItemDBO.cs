@@ -10,6 +10,7 @@ public class ReceiptItemDBO
     public virtual ReceiptDBO Receipt { get; set; }
     public int ProductId { get; set; }
     public virtual ProductDBO Product { get; set; }
+    public string? OriginalRecognizedName { get; set; }
     public float Quantity { get; set; }
     public Measurement Measurement { get; set; }
     public float PricePerQuantity { get; set; }
@@ -17,7 +18,9 @@ public class ReceiptItemDBO
 
     public static implicit operator ReceiptItem(ReceiptItemDBO receiptItemDBO) => new()
     {
+        Id = receiptItemDBO.Id,
         Name = receiptItemDBO.Product.Name,
+        OriginalRecognizedName = receiptItemDBO.OriginalRecognizedName,
         Quantity = receiptItemDBO.Quantity,
         Measurement = receiptItemDBO.Measurement,
         PricePerQuantity = receiptItemDBO.PricePerQuantity,
@@ -26,6 +29,7 @@ public class ReceiptItemDBO
     public static implicit operator ReceiptItemDBO(ReceiptItem receiptItem) => new()
     {
         Product = new ProductDBO { Name = receiptItem.Name },
+        OriginalRecognizedName = receiptItem.OriginalRecognizedName,
         Quantity = receiptItem.Quantity,
         Measurement = receiptItem.Measurement,
         PricePerQuantity = receiptItem.PricePerQuantity,

@@ -5,6 +5,6 @@ public enum Measurement
     grams,
     kilograms,
     liters,
-    mililiters,
+    milliliters,
     pieces,
 }

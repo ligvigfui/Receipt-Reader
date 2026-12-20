@@ -1,7 +1,7 @@
 ﻿namespace RR.Data.DataBaseObjects;
 
 [Tables(nameof(VendorHQDBO))]
-public class VendorHQDBO : AbstractPublicOwnable
+public class VendorHQDBO
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -12,7 +12,7 @@ public class VendorHQDBO : AbstractPublicOwnable
     public virtual AddressDBO? Address { get; set; }
     public string? TaxNumber { get; set; }
 
-    public static implicit operator VendorHQDBO(VendorHQ vendorHQ) => new()
+    public static implicit operator VendorHQDBO?(VendorHQ? vendorHQ) => vendorHQ is null ? null : new()
     {
         Name = vendorHQ.Name,
         Address = vendorHQ.Address,
@@ -21,8 +21,9 @@ public class VendorHQDBO : AbstractPublicOwnable
 
     public static implicit operator VendorHQ(VendorHQDBO vendorHQDBO) => new()
     {
+        Id = vendorHQDBO.Id,
         Name = vendorHQDBO.Name,
-        Address = vendorHQDBO.Address,
+        Address = vendorHQDBO.Address is null ? null : (Address)vendorHQDBO.Address,
         TaxNumber = vendorHQDBO.TaxNumber
     };
 }

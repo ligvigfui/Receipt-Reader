@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import SidebarMenu from './components/SidebarMenu.vue'
+import { token } from '@/store/authStore'
 </script>
 
 <template>
   <div class="app-layout">
     <SidebarMenu />
     <div class="main-content">
-      <RouterView />
+      <RouterView :key="token ?? ''" />
     </div>
   </div>
 </template>

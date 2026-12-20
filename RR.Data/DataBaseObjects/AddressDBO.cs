@@ -13,8 +13,9 @@ public class AddressDBO : AbstractPublicOwnable
     public string StreetAddress { get; set; }
     public string? Note { get; set; }
 
-    public static implicit operator Address(AddressDBO addressDBO) => new()
+    public static implicit operator Address(AddressDBO addressDBO) =>new()
     {
+        Id = addressDBO.Id,
         Country = addressDBO.Country,
         Region = addressDBO.Region,
         PostalCode = addressDBO.PostalCode,
@@ -23,7 +24,7 @@ public class AddressDBO : AbstractPublicOwnable
         Note = addressDBO.Note
     };
 
-    public static implicit operator AddressDBO(Address address) => new()
+    public static implicit operator AddressDBO?(Address? address) => address is null ? null : new()
     {
         Country = address.Country,
         Region = address.Region,

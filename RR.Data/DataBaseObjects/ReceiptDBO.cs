@@ -11,15 +11,17 @@ public class ReceiptDBO : AbstractPublicOwnable
     public virtual List<ReceiptItemDBO> Items { get; set; }
     public double Total => Items.Sum(i => i.Price);
     public DateTime? TransactionDateTime { get; set; }
+    public string? OriginalAnalysisResponse { get; set; }
     public int? ImageId { get; set; }
     public virtual ImageDBO? Image { get; set; }
 
-    public static implicit operator Receipt(ReceiptDBO receiptDBO) => new()
+    public static implicit operator Receipt?(ReceiptDBO? receiptDBO) => receiptDBO is null ? null : new()
     {
         Id = receiptDBO.Id,
         GroupId = receiptDBO.GroupId,
         Vendor = receiptDBO.Vendor,
         Items = [.. receiptDBO.Items.Select(i => (ReceiptItem)i)],
         TransactionDateTime = receiptDBO.TransactionDateTime,
+        ImageId = receiptDBO.ImageId
     };
 }

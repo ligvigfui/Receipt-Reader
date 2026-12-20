@@ -9,4 +9,6 @@ public class Receipt : IOwnable
     public List<ReceiptItem> Items { get; set; } = [];
     public double Total => Items.Sum(i => i.Price);
     public DateTime? TransactionDateTime { get; set; }
+    public List<string> AnalysisWarnings { get; set; } = [];
+    public int? ImageId { get; set; }
 }

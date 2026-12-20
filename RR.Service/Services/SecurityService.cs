@@ -49,25 +49,25 @@ public class SecurityService(
     {
         var newUser = await userRepository.RegisterAsync(login);
 
-        return GetJwtToken(newUser);
+        return await GetJwtTokenAsync(newUser);
     }
 
     public async Task<string> LoginAsync(Login user)
     {
         var userDBO = await userRepository.LoginAsync(user);
 
-        return GetJwtToken(userDBO);
+        return await GetJwtTokenAsync(userDBO);
     }
 
-    string GetJwtToken(UserDBO user)
+    async Task<string> GetJwtTokenAsync(UserDBO user)
     {
         List<Claim> claims =
         [
             new(JwtRegisteredClaimNames.Email, user.Email!),
             new(JwtRegisteredClaimNames.Sub, user.Id),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            user.UserRoles.Select(ur => new Claim("role", ur.Role.Name!)).First()
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         ];
+        claims.AddRange((await userRepository.GetRolesAsync(user)).Select(role => new Claim(ClaimTypes.Role, role)));
 
         var jwtSecurityToken = new JwtSecurityToken(
             issuer: JWTSettings.Issuer,
@@ -83,14 +83,19 @@ public class SecurityService(
     {
         var userDBO = await GetUserAsync();
 
-        var newToken = GetJwtToken(userDBO);
+        var newToken = await GetJwtTokenAsync(userDBO);
 
         return newToken;
     }
 
     public async Task<UserDBO> GetUserAsync()
     {
-        var userEmail = httpContextAccessor?.HttpContext?.GetUserEmail();
-        return await userRepository.GetUserAsync(userEmail);
+        var principal = httpContextAccessor.HttpContext?.User;
+        var userId = principal?.Identity?.IsAuthenticated == true
+            ? principal.FindFirstValue(ClaimTypes.NameIdentifier)
+            : null;
+        if (string.IsNullOrEmpty(userId))
+            throw new UnauthorizedAccessException("Authentication is required.");
+        return await userRepository.GetUserByIdAsync(userId);
     }
 }

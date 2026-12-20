@@ -8,7 +8,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<AddressDBO> Addresses { get; set; }
     public DbSet<VendorHQDBO> VendorHQs { get; set; }
     public DbSet<VendorDBO> Vendors { get; set; }
+    public DbSet<VendorAliasDBO> VendorAliases { get; set; }
     public DbSet<ReceiptDBO> Receipts { get; set; }
+    public DbSet<AzureImageDBO> AzureImages { get; set; }
     public DbSet<ImageDBO> Images { get; set; }
     public DbSet<ReceiptItemDBO> ReceiptItems { get; set; }
     public DbSet<ProductDBO> Products { get; set; }
@@ -87,6 +89,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .WithMany(hq => hq.Vendors)
                 .HasForeignKey(v => v.HQId)
                 .OnDelete(DeleteBehavior.SetNull);
+            v.HasMany(v => v.Aliases)
+                .WithOne(a => a.Vendor)
+                .HasForeignKey(a => a.VendorId);
         });
         
         modelBuilder.Entity<ReceiptDBO>(r =>
@@ -95,14 +100,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .WithMany(v => v.Receipts)
                 .HasForeignKey(r => r.VendorId)
                 .IsRequired();
-            r.HasOne(r => r.Image)
-                .WithMany()
-                .HasForeignKey(r => r.ImageId)
-                .OnDelete(DeleteBehavior.SetNull);
             r.HasMany(r => r.Items)
                 .WithOne(ri => ri.Receipt)
                 .HasForeignKey(ri => ri.ReceiptId)
                 .IsRequired();
+            r.HasOne(r => r.Image)
+                .WithOne()
+                .HasForeignKey<ReceiptDBO>(r => r.ImageId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         // Iterate over all entity types in the model

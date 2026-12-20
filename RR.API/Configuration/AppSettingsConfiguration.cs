@@ -19,6 +19,7 @@ public static class AppSettingsConfiguration
         Configure<JWTSettings>("JWT");
         Configure<SwaggerSettings>("Swagger");
         Configure<ConnectionStringsSettings>("ConnectionStrings");
+        Configure<ImageSettings>("ImageSettings");
 
         return builder;
     }

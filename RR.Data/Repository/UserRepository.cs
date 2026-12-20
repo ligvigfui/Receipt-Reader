@@ -1,7 +1,8 @@
 ﻿namespace RR.Data.Repository;
 
 public class UserRepository(
-    UserManager<UserDBO> userManager
+    UserManager<UserDBO> userManager,
+    RoleManager<RoleDBO> roleManager
 ) : IUserRepository
 {
     public async Task<UserDBO> RegisterAsync(Login user)
@@ -15,7 +16,13 @@ public class UserRepository(
         if (!result.Succeeded)
             throw new UnauthorizedAccessException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
-        await userManager.AddToRoleAsync(newUser, Role.User.ToString());
+        var roleResult = await userManager.AddToRoleAsync(newUser, Role.User.ToString());
+        if (!roleResult.Succeeded)
+        {
+            var deleteResult = await userManager.DeleteAsync(newUser);
+            var errors = roleResult.Errors.Concat(deleteResult.Errors).Select(e => e.Description);
+            throw new InvalidOperationException(string.Join(", ", errors));
+        }
 
         return newUser;
     }
@@ -23,6 +30,11 @@ public class UserRepository(
     public async Task<UserDBO> GetUserAsync(string? email) =>
         await userManager.FindByEmailAsync(email ?? "") ??
             throw new UnauthorizedAccessException("User not found");
+
+    public async Task<UserDBO> GetUserByIdAsync(string id) =>
+        await userManager.FindByIdAsync(id) ?? throw new UnauthorizedAccessException("User not found");
+
+    public Task<IList<string>> GetRolesAsync(UserDBO user) => userManager.GetRolesAsync(user);
 
     public async Task<UserDBO> LoginAsync(Login user)
     {

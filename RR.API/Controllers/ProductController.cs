@@ -1,4 +1,6 @@
-﻿namespace RR.API.Controllers;
+﻿using RR.Data.Repository;
+
+namespace RR.API.Controllers;
 
 [ApiController]
 [Route("[controller]")]
@@ -14,6 +16,10 @@ public class ProductController(
         var products = await productService.GetProductsAsync(sortPageFilter);
         return Ok(products);
     }
+
+    [HttpGet("suggestions")]
+    public async Task<IActionResult> GetSuggestionsAsync([FromQuery][Required] string query, [FromQuery] int maxResults = 5) =>
+        Ok(await productService.GetSuggestionsAsync(query, maxResults));
 
     //[HttpPatch("Create")]
     //[ProducesResponse<Product>(HttpStatusCode.Created)]

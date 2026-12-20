@@ -25,6 +25,7 @@ public class AccountController(
 
     [HttpPost]
     [Route(nameof(RefreshToken))]
+    [Authorize]
     public async Task<IActionResult> RefreshToken()
     {
         var token = await securityService.RefreshTokenAsync();

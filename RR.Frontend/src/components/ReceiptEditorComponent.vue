@@ -13,28 +13,44 @@
       </li>
     </ul>
     <div>
-      <strong>Total:</strong> {{ calcTotal().toFixed(2) }}
+      <strong>Total:</strong> {{ receipt.total.toFixed(2) }}
     </div>
-    <div>
-      <strong>Date:</strong>
-      <input type="datetime-local" v-model="receipt.dateTime" />
+    <div 
+      style="
+        display: flex;
+        align-items: center;
+      ">
+      <label :for="dateInputId" style="margin-right: 0.5em;"><strong>Date:</strong></label>
+      <VueDatePicker
+        :model-value="pickerDateTime"
+        @update:model-value="receipt.transactionDateTime = $event"
+        :input-attrs="{ id: dateInputId }"
+        model-type="yyyy-MM-dd'T'HH:mm"
+        :formats="{ input: 'yyyy/MM/dd HH:mm' }"
+        :flow="{ steps: pickerDateTime ? ['calendar'] : ['year', 'month', 'calendar', 'time'] }"
+        :time-config="{ is24: true }"
+        dark
+        text-input
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { VueDatePicker } from '@vuepic/vue-datepicker'
+import '@vuepic/vue-datepicker/dist/main.css'
+import { computed, useId } from 'vue'
 import VendorEditor from '@/components/VendorEditor.vue'
 import ReceiptItemEditor from '@/components/ReceiptItemEditor.vue'
 import type { Receipt } from '@/DTOs/Receipt'
 import { ReceiptItem } from '@/DTOs/ReceiptItem';
 
 const receipt = defineModel<Receipt>('receipt', { required: true });
+const dateInputId = useId()
+const pickerDateTime = computed(() => receipt.value.transactionDateTime?.slice(0, 16) || null)
 
 function addItem() {
   receipt.value.items.push(new ReceiptItem())
-}
-function calcTotal() {
-  return receipt.value.items.reduce((sum, i) => sum + (i.quantity * i.pricePerQuantity), 0)
 }
 function deleteItem(iIdx: number) {
   receipt.value.items.splice(iIdx, 1)
